@@ -188,6 +188,9 @@ class FetchDealsTest(unittest.TestCase):
             ("$50 Shake Shack Gift Card", "", None, "giftcards"),
             ("Countertop Pizza Oven with Baking Stone", "Kitchen Appliances", None, "kitchen"),
             ("OXO Steel Pizza Wheel", "Utensils", "Amazon", "kitchen"),
+            ("Aluminum Pizza Peel", "", "Amazon", "kitchen"),
+            ("Pizza Serving Set", "Kitchen Utensils", "Amazon", "kitchen"),
+            ("Pizza Serving Set", "Kitchen", "Amazon", "kitchen"),
             ("Air Fryer for Crispy Fries", "", None, "kitchen"),
         )
         for title, category, store, expected in cases:

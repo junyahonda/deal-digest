@@ -67,15 +67,17 @@ FOOD_OFFER = re.compile(
 DINING_DEPARTMENTS = {"food & dining", "restaurants", "restaurants & dining", "fast food", "food delivery"}
 PAYMENT_OFFER = re.compile(r"\b(?:credit[ -]cards?|statement credits?|capital one)\b", re.I)
 ELECTRONICS_RETAILER = re.compile(r"\b(?:at|from|on)\s+(?:best ?buy|micro center|newegg)\b", re.I)
+KITCHEN_PRODUCT = re.compile(
+    r"\b(?:cookware|bakeware|kitchenware|dinnerware|cutlery|kitchen utensils?|food storage|"
+    r"air fryers?|blenders?|pizza (?:ovens?|cutters?|wheels?|peels?)|toaster ovens?|toasters?|"
+    r"microwave ovens?|countertop microwaves?|"
+    r"rice cookers?|slow cookers?|"
+    r"pressure cookers?|instant pots?|stand mixers?|food processors?|coffee makers?|"
+    r"espresso machines?|coffee machines?|coffee grinders?|electric kettles?|nonstick pans?|frying pans?|"
+    r"skillets?|dutch ovens?|chef(?:['’]?s)? (?:knife|knives)|cutting boards?|baking sheets?)\b", re.I,
+)
 PRODUCT_CATEGORIES = (
-    ("kitchen", re.compile(
-        r"\b(?:cookware|bakeware|kitchenware|dinnerware|cutlery|kitchen utensils?|food storage|"
-        r"air fryers?|blenders?|pizza (?:ovens?|cutters?|wheels?)|toaster ovens?|toasters?|"
-        r"microwave ovens?|countertop microwaves?|"
-        r"rice cookers?|slow cookers?|"
-        r"pressure cookers?|instant pots?|stand mixers?|food processors?|coffee makers?|"
-        r"espresso machines?|coffee machines?|coffee grinders?|electric kettles?|nonstick pans?|frying pans?|"
-        r"skillets?|dutch ovens?|chef(?:['’]?s)? (?:knife|knives)|cutting boards?|baking sheets?)\b", re.I)),
+    ("kitchen", KITCHEN_PRODUCT),
     ("beauty", re.compile(
         r"\b(?:skin[ -]?care|make[ -]?up|cosmetics?|hair[ -]?care|shampoos?|hair conditioners?|"
         r"hair styling|hair dryers?|flat irons?|facial cleansers?|serums?|face moisturizers?|"
@@ -200,10 +202,13 @@ def classify(title, category="", store=None):
     if OUTDOOR_CONTEXT.search(offer):
         return "wellness"
     department_name = category.strip().casefold()
+    department = PRODUCT_DEPARTMENTS.get(department_name)
     if not PAYMENT_OFFER.search(main_item) and not ELECTRONICS_RETAILER.search(offer) and (
         FOOD_MERCHANT.search(offer) or FOOD_MERCHANT.search(store or "")
         or FOOD_OFFER.search(offer) or department_name in DINING_DEPARTMENTS
     ):
+        if department == "kitchen" or KITCHEN_PRODUCT.search(category):
+            return "kitchen"
         return "food"
     if REWARDS_OFFER.search(main_item):
         return "other"
@@ -212,7 +217,6 @@ def classify(title, category="", store=None):
     if (SWITCH_2.search(category) or PC_GAME.search(category) or store in PC_GAME_STORES
         or (MAC_TAG.search(platform_title) and department_name == "video games")):
         return "games"
-    department = PRODUCT_DEPARTMENTS.get(department_name)
     if department:
         return department
     for group, pattern in PRODUCT_CATEGORIES:
