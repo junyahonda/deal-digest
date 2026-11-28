@@ -50,9 +50,10 @@ HARDWARE = re.compile(
 )
 SOFTWARE = re.compile(r"\b(?:microsoft office|office \d{4}|windows|antivirus|vpns?|software)\b", re.I)
 FINANCIAL_OFFER = re.compile(
-    r"\b(?:cash[ -]?back|credit[ -]cards?|statement credits?|capital one|(?:chase|amex|bank) offers?)\b", re.I,
+    r"\b(?:credit[ -]cards?|statement credits?|chase|amex|american express|capital one|citi|rakuten|"
+    r"bank offers?|discover(?:\s+(?:offers?|cards?|cash[ -]?back)|(?=:|$)))\b", re.I,
 )
-REWARDS_OFFER = re.compile(r"\brewards\b", re.I)
+REWARDS_OFFER = re.compile(r"\b(?:rewards|cash[ -]?back)\b", re.I)
 TECH = re.compile(
     r"\b(?:tech|electronics|wi-fi|video games?|xbox|playstation|ps5|nintendo switch|"
     r"switch\s*(?:2(?:pks?|cts?|pcs)?|oled|lite))\b", re.I,
@@ -201,7 +202,7 @@ def classify(title, category="", store=None):
             return group
     if hardware or SOFTWARE.search(main_item):
         return "tech"
-    if FINANCIAL_OFFER.search(main_item):
+    if FINANCIAL_OFFER.search(main_item) or FINANCIAL_OFFER.search(store or ""):
         return "other"
     if OUTDOOR_CONTEXT.search(offer):
         return "wellness"
