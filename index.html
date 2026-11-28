@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="text-scale" content="scale">
-    <meta name="description" content="The top five deals posted on Slickdeals in the last 24 hours, ranked by community activity.">
+    <meta name="description" content="The top five recent or ongoing deals on Slickdeals, ranked by community activity.">
     <meta name="theme-color" content="#133a30">
     <title>Deal Digest · The Slickdeals top five</title>
     <link rel="manifest" href="./manifest.webmanifest">
@@ -15,7 +15,7 @@
     <header class="site-header">
       <div class="frame masthead">
         <a class="wordmark" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-8z" fill="currentColor"/></svg>Deal Digest</a>
-        <span class="edition">THE 24H EDITION</span>
+        <span class="edition" id="edition">Last 24h</span>
       </div>
     </header>
 
@@ -24,7 +24,7 @@
         <div class="hero-copy">
           <p class="hero-label"><span></span> THE SLICKDEALS TOP FIVE</p>
           <h1 id="page-title">Today’s top deals.</h1>
-          <p class="hero-description">Five standout Slickdeals from the last 24 hours, ranked by votes, views and comments.</p>
+          <p class="hero-description" id="hero-description">Five standout Slickdeals from the last 24 hours, ranked by votes, views and comments.</p>
         </div>
       </section>
 
@@ -33,7 +33,11 @@
           <h2 id="ranking-title">The latest ranking</h2>
           <p class="update" id="updated"></p>
         </div>
-        <div class="category-filters" role="group" aria-label="Filter deals by category">
+        <div class="filter-chips window-filters" role="group" aria-label="Deal time window">
+          <button type="button" data-window="recent" aria-pressed="true" disabled>Last 24h</button>
+          <button type="button" data-window="ongoing" aria-pressed="false" disabled>Ongoing</button>
+        </div>
+        <div class="filter-chips category-filters" role="group" aria-label="Filter deals by category">
           <button type="button" data-category="all" aria-pressed="true" disabled>All</button>
           <button type="button" data-category="giftcards" aria-pressed="false" disabled>Gift cards</button>
           <button type="button" data-category="tech" aria-pressed="false" disabled>Tech</button>
@@ -41,6 +45,7 @@
           <button type="button" data-category="beauty" aria-pressed="false" disabled>Beauty</button>
           <button type="button" data-category="wellness" aria-pressed="false" disabled>Wellness &amp; lifestyle</button>
           <button type="button" data-category="kitchen" aria-pressed="false" disabled>Kitchen</button>
+          <button type="button" data-category="food" aria-pressed="false" disabled>Food</button>
           <button type="button" data-category="other" aria-pressed="false" disabled>Others</button>
         </div>
         <p class="notice" id="status" role="status">Loading the deal ranking…</p>
@@ -50,7 +55,7 @@
       <footer>
         <section class="ranking-help" aria-labelledby="ranking-help-title">
           <h2 id="ranking-help-title">How the ranking works</h2>
-          <p>We combine the top-rated, most viewed, most discussed and newest posts from the Slickdeals Hot Deals forum. We verify each deal’s original posting time before it can make the list.</p>
+          <p>We combine the top-rated, most viewed, most discussed and newest posts from the Slickdeals Hot Deals forum. We verify each deal’s original posting time. Ongoing includes posts up to two days old that Slickdeals marked as not expired at the last refresh.</p>
           <p>Score = net votes + 2 × comments + 3 × log₁₀(1 + views). Views add a small boost without drowning out votes and discussion. The digest refreshes hourly.</p>
         </section>
         <p>Independent digest · Source: <a class="source-link" href="https://slickdeals.net/forums/forumdisplay.php?f=9">Slickdeals Hot Deals</a></p>

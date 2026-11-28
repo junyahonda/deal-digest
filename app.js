@@ -2,12 +2,18 @@ const list = document.querySelector("#deals");
 const status = document.querySelector("#status");
 const updated = document.querySelector("#updated");
 const template = document.querySelector("#deal-template");
+const edition = document.querySelector("#edition");
+const heroTitle = document.querySelector("#page-title");
+const heroDescription = document.querySelector("#hero-description");
 const categoryButtons = document.querySelectorAll(".category-filters button");
+const windowButtons = document.querySelectorAll(".window-filters button");
 const categories = new Map([
   ["giftcards", "Gift cards"], ["tech", "Tech"], ["games", "Switch 2 & PC games"],
-  ["beauty", "Beauty"], ["wellness", "Wellness & lifestyle"], ["kitchen", "Kitchen"], ["other", "Others"],
+  ["beauty", "Beauty"], ["wellness", "Wellness & lifestyle"], ["kitchen", "Kitchen"], ["food", "Food"],
+  ["other", "Others"],
 ]);
 const filterKey = "deal-digest-category";
+const windowKey = "deal-digest-window";
 const fullDate = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium", timeStyle: "short",
 });
@@ -57,37 +63,61 @@ function renderDeal(deal, position, now) {
   return card;
 }
 
-function renderRanking(digest, category) {
+function renderRanking(digest, category, mode) {
+  const ongoing = mode === "ongoing";
   for (const button of categoryButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.category === category));
   }
-  const now = Date.now();
-  const recent = digest.deals.filter((deal) => {
-    const age = now - new Date(deal.posted_at);
-    return age >= 0 && age <= 24 * hour && (category === "all" || deal.category === category);
-  }).slice(0, 5);
-  list.replaceChildren(...recent.map((deal, i) => renderDeal(deal, i + 1, now)));
-  const notices = [];
-  if (!recent.length) {
-    notices.push(category === "all"
-      ? "No deals from the last 24 hours in the latest snapshot. Check back after the next refresh."
-      : "No deals in this category from the last 24 hours.");
-  } else if (category !== "all" && recent.length < 5) {
-    notices.push(`Only ${recent.length} ${recent.length === 1 ? "deal" : "deals"} in this category from the last 24 hours.`);
+  for (const button of windowButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.window === mode));
   }
-  if (recent.length && now - new Date(digest.generated_at) > 2 * hour) {
+  edition.textContent = ongoing ? "Ongoing" : "Last 24h";
+  heroTitle.textContent = ongoing ? "Top ongoing deals." : "Today’s top deals.";
+  heroDescription.textContent = ongoing
+    ? "Up to five deals Slickdeals marked as active at the last refresh, ranked by votes, views and comments."
+    : "Five standout Slickdeals from the last 24 hours, ranked by votes, views and comments.";
+  const now = Date.now();
+  const windowHours = ongoing ? digest.ongoing_hours : 24;
+  const ranked = digest.deals.filter((deal) => {
+    const age = now - new Date(deal.posted_at);
+    return age >= 0 && age <= windowHours * hour && (!ongoing || deal.active === true)
+      && (category === "all" || deal.category === category);
+  }).slice(0, 5);
+  list.replaceChildren(...ranked.map((deal, i) => renderDeal(deal, i + 1, now)));
+  const notices = [];
+  if (!ranked.length) {
+    if (ongoing) {
+      notices.push(category === "all"
+        ? "No ongoing deals in the latest snapshot. Check back after the next refresh."
+        : "No ongoing deals in this category.");
+    } else {
+      notices.push(category === "all"
+        ? "No deals from the last 24 hours in the latest snapshot. Check back after the next refresh."
+        : "No deals in this category from the last 24 hours.");
+    }
+  } else if (category !== "all" && ranked.length < 5) {
+    const deals = ranked.length === 1 ? "deal" : "deals";
+    notices.push(ongoing
+      ? `Only ${ranked.length} ongoing ${deals} in this category.`
+      : `Only ${ranked.length} ${deals} in this category from the last 24 hours.`);
+  }
+  if (ranked.length && now - new Date(digest.generated_at) > 2 * hour) {
     notices.push("The hourly refresh is delayed. This is the last available ranking.");
   }
   status.textContent = notices.join(" ");
   status.hidden = !notices.length;
 }
 
-function savedCategory() {
+function savedSelection(key) {
   try {
-    const category = sessionStorage.getItem(filterKey);
-    if (categories.has(category)) return category;
+    return sessionStorage.getItem(key);
   } catch {}
-  return "all";
+}
+
+function saveSelection(key, value) {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {}
 }
 
 async function loadDeals() {
@@ -100,15 +130,24 @@ async function loadDeals() {
     time.dateTime = generated.toISOString();
     time.textContent = fullDate.format(generated);
     updated.replaceChildren("Updated ", time);
-    renderRanking(digest, savedCategory());
+    let category = savedSelection(filterKey);
+    if (!categories.has(category)) category = "all";
+    let mode = savedSelection(windowKey) === "ongoing" ? "ongoing" : "recent";
+    renderRanking(digest, category, mode);
     for (const button of categoryButtons) {
       button.disabled = false;
       button.addEventListener("click", () => {
-        const category = button.dataset.category;
-        try {
-          sessionStorage.setItem(filterKey, category);
-        } catch {}
-        renderRanking(digest, category);
+        category = button.dataset.category;
+        saveSelection(filterKey, category);
+        renderRanking(digest, category, mode);
+      });
+    }
+    for (const button of windowButtons) {
+      button.disabled = false;
+      button.addEventListener("click", () => {
+        mode = button.dataset.window;
+        saveSelection(windowKey, mode);
+        renderRanking(digest, category, mode);
       });
     }
   } catch {
