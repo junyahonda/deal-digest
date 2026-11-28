@@ -86,6 +86,7 @@ REVERSE_OSMOSIS = re.compile(
 )
 RO_BRAND = re.compile(r"\b(?:waterdrop|ispring|apec|home master|express water)\b", re.I)
 RO_MARKER = re.compile(r"\bro\b", re.I)
+NEGATED_RO = re.compile(r"\bnon[\s‐‑‒–—-]+(?:ro|reverse[\s‐‑‒–—-]+osmosis)\b", re.I)
 PRODUCT_CATEGORIES = (
     ("kitchen", KITCHEN_PRODUCT),
     ("beauty", re.compile(
@@ -204,8 +205,10 @@ def classify(title, category="", store=None):
     platforms = [(match.start(), group) for match, group in markers if match]
     if platforms:
         return min(platforms, key=lambda platform: platform[0])[1]
-    if REVERSE_OSMOSIS.search(main_item) or REVERSE_OSMOSIS.search(category) or (
-        RO_BRAND.search(main_item) and RO_MARKER.search(main_item)
+    if not NEGATED_RO.search(main_item) and (
+        REVERSE_OSMOSIS.search(main_item)
+        or (RO_BRAND.search(main_item) and RO_MARKER.search(main_item))
+        or (REVERSE_OSMOSIS.search(category) and not NEGATED_RO.search(category))
     ):
         return "waterfilter"
     for group, pattern in PRODUCT_CATEGORIES:
