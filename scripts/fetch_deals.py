@@ -68,7 +68,7 @@ FOOD_OFFER = re.compile(
     r"\b(?:fries|burgers?|tacos?|pizza|restaurants?|fast food|food delivery)\b", re.I,
 )
 DINING_DEPARTMENTS = {"food & dining", "restaurants", "restaurants & dining", "fast food", "food delivery"}
-ELECTRONICS_RETAILER = re.compile(r"\b(?:at|from|on)\s+(?:best ?buy|micro center|newegg)\b", re.I)
+ELECTRONICS_RETAILER = re.compile(r"(?:\b(?:at|from|on)\s+|@\s*)(?:best ?buy|micro center|newegg)\b", re.I)
 KITCHEN_PRODUCT = re.compile(
     r"\b(?:cookware|bakeware|kitchenware|dinnerware|cutlery|kitchen utensils?|food storage|"
     r"air fryers?|blenders?|pizza (?:ovens?|cutters?|wheels?|peels?)|toaster ovens?|toasters?|"

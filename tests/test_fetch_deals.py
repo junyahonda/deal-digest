@@ -187,6 +187,7 @@ class FetchDealsTest(unittest.TestCase):
             ("Chase Offers: 10% Off at Shake Shack", "", None, "other"),
             ("10% Cashback at Shake Shack", "", None, "other"),
             ("Uber Eats $40 Off $100+ at Bestbuy", "Delivery Services", "Uber Eats", "other"),
+            ("Uber Eats $40 Off $100+ @ Best Buy", "Delivery Services", "Uber Eats", "other"),
             ("Uber One Members: SanDisk 1TB Portable Drive", "Portable Hard Drives", "Uber Eats", "tech"),
             ("$50 Shake Shack Gift Card", "", None, "giftcards"),
             ("Countertop Pizza Oven with Baking Stone", "Kitchen Appliances", None, "kitchen"),
