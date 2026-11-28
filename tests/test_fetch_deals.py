@@ -223,6 +223,8 @@ class FetchDealsTest(unittest.TestCase):
             ("APEC Reverse-Osmosis system", "", None, "waterfilter"),
             ("Home Master RO membrane", "", None, "waterfilter"),
             ("Express Water RO water filters", "", None, "waterfilter"),
+            ("Waterdrop RO Upgrade Kit for Non-RO Under Sink System", "", None, "waterfilter"),
+            ("RO Membrane Upgrade Kit for Non-Reverse Osmosis Systems", "", None, "waterfilter"),
             ("Brita water filter pitcher", "", None, "other"),
             ("Waterdrop refrigerator water filter", "", None, "other"),
             ("Non-RO Drinking Water Filtration System", "", None, "other"),

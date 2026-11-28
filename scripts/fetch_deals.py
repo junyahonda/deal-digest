@@ -205,10 +205,11 @@ def classify(title, category="", store=None):
     platforms = [(match.start(), group) for match, group in markers if match]
     if platforms:
         return min(platforms, key=lambda platform: platform[0])[1]
-    if not NEGATED_RO.search(main_item) and (
-        REVERSE_OSMOSIS.search(main_item)
-        or (RO_BRAND.search(main_item) and RO_MARKER.search(main_item))
-        or (REVERSE_OSMOSIS.search(category) and not NEGATED_RO.search(category))
+    ro_item, negated_ro_count = NEGATED_RO.subn(" ", main_item)
+    if (
+        REVERSE_OSMOSIS.search(ro_item)
+        or (RO_BRAND.search(ro_item) and RO_MARKER.search(ro_item))
+        or (not negated_ro_count and REVERSE_OSMOSIS.search(NEGATED_RO.sub(" ", category)))
     ):
         return "waterfilter"
     for group, pattern in PRODUCT_CATEGORIES:
