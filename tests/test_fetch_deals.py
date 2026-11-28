@@ -173,6 +173,64 @@ class FetchDealsTest(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(classify(title, category, store), expected)
 
+    def test_classifies_restaurant_app_and_delivery_offers_as_food(self):
+        cases = (
+            ("Shake Shack BOGO ShackBurger", "", None, "food"),
+            ("Free McDonald’s Fries with App Purchase", "", None, "food"),
+            ("Reward members: Free sandwich", "", "Chick-fil-A", "food"),
+            ("Uber Eats: 40% Off Your Next Order", "", None, "food"),
+            ("DoorDash: $10 Off Pickup", "", None, "food"),
+            ("Domino's Rewards: Buy One Get One", "", None, "food"),
+            ("Free entrée for new members", "Restaurants & Dining", None, "food"),
+            ("DoorDash Rewards Credit Card", "", None, "other"),
+            ("Chase Offers: 10% Cash Back at Shake Shack", "", None, "other"),
+            ("Chase Offers: 10% Off at Shake Shack", "", None, "other"),
+            ("10% Cashback on eligible orders", "", None, "other"),
+            ("Get 15% Cash Back on Uber Eats pickup", "", None, "food"),
+            ("DoorDash pickup: 10% Cashback", "", None, "food"),
+            ("10% Cash Back in the Shake Shack App", "", None, "food"),
+            ("10% Cash Back on pickup orders", "Food Delivery", None, "food"),
+            ("Rakuten: 10% Cash Back at DoorDash", "Food Delivery", None, "other"),
+            ("Citi: $5 cash back on Uber Eats", "", None, "other"),
+            ("Discover Card: 5% cash back at Shake Shack", "", None, "other"),
+            ("$5 back on Uber Eats", "Food Delivery", "American Express", "other"),
+            ("Uber Eats $40 Off $100+ at Bestbuy", "Delivery Services", "Uber Eats", "other"),
+            ("Uber Eats $40 Off $100+ @ Best Buy", "Delivery Services", "Uber Eats", "other"),
+            ("Uber One Members: SanDisk 1TB Portable Drive", "Portable Hard Drives", "Uber Eats", "tech"),
+            ("$50 Shake Shack Gift Card", "", None, "giftcards"),
+            ("Countertop Pizza Oven with Baking Stone", "Kitchen Appliances", None, "kitchen"),
+            ("OXO Steel Pizza Wheel", "Utensils", "Amazon", "kitchen"),
+            ("Aluminum Pizza Peel", "", "Amazon", "kitchen"),
+            ("Pizza Serving Set", "Kitchen Utensils", "Amazon", "kitchen"),
+            ("Pizza Serving Set", "Kitchen", "Amazon", "kitchen"),
+            ("Air Fryer for Crispy Fries", "", None, "kitchen"),
+        )
+        for title, category, store, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(classify(title, category, store), expected)
+
+    def test_ongoing_uses_confirmed_active_threads_and_keeps_recent_alternates(self):
+        detail_calls = []
+
+        def listings(url):
+            parts = urlsplit(url)
+            if parts.query:
+                if parse_qs(parts.query)["daysprune"] == ["2"]:
+                    return "".join(row(n, 200 - n, title="DoorDash promotion") for n in range(20, 39))
+                return "".join(row(n, 200 - n, title="DoorDash promotion") for n in range(39, 45))
+            number = int(parts.path.split("/")[-1].split("-")[0])
+            detail_calls.append(number)
+            hours = {20: 49, 21: 30, 22: 30, 23: 48, 44: 1}.get(number, 30 if number < 39 else 1)
+            expired = {21: "yes", 22: "", 39: "yes", 44: ""}.get(number, "no")
+            return (f'<meta name="schema-date-published" content="{(NOW - timedelta(hours=hours)).isoformat()}">'
+                    f'<meta name="expired" content="{expired}">')
+
+        digest = build_digest(NOW, listings)
+        self.assertEqual(digest["ongoing_hours"], 48)
+        self.assertEqual([deal["id"] for deal in digest["deals"]], [str(n) for n in (*range(23, 38), *range(39, 45))])
+        self.assertEqual([deal["id"] for deal in digest["deals"] if not deal["active"]], ["39", "44"])
+        self.assertCountEqual(detail_calls, range(20, 45))
+
     def test_keeps_ranked_category_alternates_below_the_overall_top_fifteen(self):
         def listings(url):
             if urlsplit(url).query:
