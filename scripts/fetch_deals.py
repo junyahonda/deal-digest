@@ -79,6 +79,12 @@ KITCHEN_PRODUCT = re.compile(
     r"espresso machines?|coffee machines?|coffee grinders?|electric kettles?|nonstick pans?|frying pans?|"
     r"skillets?|dutch ovens?|chef(?:['’]?s)? (?:knife|knives)|cutting boards?|baking sheets?)\b", re.I,
 )
+REVERSE_OSMOSIS = re.compile(
+    r"\breverse[ -]+osmosis\b|\bro[ -]+(?:(?:replacement|water|filtration)[ -]+)*(?:systems?|filters?|membranes?)\b",
+    re.I,
+)
+RO_BRAND = re.compile(r"\b(?:waterdrop|ispring|apec|home master|express water)\b", re.I)
+RO_MARKER = re.compile(r"\bro\b", re.I)
 PRODUCT_CATEGORIES = (
     ("kitchen", KITCHEN_PRODUCT),
     ("beauty", re.compile(
@@ -197,6 +203,10 @@ def classify(title, category="", store=None):
     platforms = [(match.start(), group) for match, group in markers if match]
     if platforms:
         return min(platforms, key=lambda platform: platform[0])[1]
+    if REVERSE_OSMOSIS.search(main_item) or REVERSE_OSMOSIS.search(category) or (
+        RO_BRAND.search(main_item) and RO_MARKER.search(main_item)
+    ):
+        return "waterfilter"
     for group, pattern in PRODUCT_CATEGORIES:
         if pattern.search(offer):
             return group
@@ -273,7 +283,9 @@ def build_digest(now, fetch=get_html):
     ranking = sorted(candidates.values(), key=lambda deal: (
         deal["score"], deal["votes"], deal["comments"], deal["views"], int(deal["id"]),
     ), reverse=True)
-    recent_counts = dict.fromkeys(("giftcards", "tech", "games", "beauty", "wellness", "kitchen", "food", "other"), 0)
+    recent_counts = dict.fromkeys(
+        ("giftcards", "tech", "games", "beauty", "wellness", "kitchen", "waterfilter", "food", "other"), 0,
+    )
     ongoing_counts = recent_counts.copy()
     top = []
     with ThreadPoolExecutor(max_workers=len(SORTS)) as pool:

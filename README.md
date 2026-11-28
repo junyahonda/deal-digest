@@ -1,6 +1,6 @@
 # Deal Digest
 
-Up to five of the most popular deals from the public Slickdeals Hot Deals forum. Last 24h is the default; switch to Ongoing for deals posted within the last two days that Slickdeals marked as not expired at refresh time. Filter by Gift cards, Tech, Switch 2 & PC games, Beauty, Wellness & lifestyle, Kitchen, Food, or Others. The mobile-first site shows the deal's price and store when available, its original posting time, net votes, views, comments, and ranking score.
+Up to five of the most popular deals from the public Slickdeals Hot Deals forum. Last 24h is the default; switch to Ongoing for deals posted within the last two days that Slickdeals marked as not expired at refresh time. Filter by Gift cards, Tech, Switch 2 & PC games, Beauty, Wellness & lifestyle, Kitchen, Reverse osmosis filters, Food, or Others. The mobile-first site shows the deal's price and store when available, its original posting time, net votes, views, comments, and ranking score.
 
 ## Run locally
 
