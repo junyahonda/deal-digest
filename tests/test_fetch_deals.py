@@ -213,6 +213,8 @@ class FetchDealsTest(unittest.TestCase):
         cases = (
             ("Countertop Reverse Osmosis Water System", "Kitchen Appliances", "Amazon", "waterfilter"),
             ("Smart RO System", "Electronics", None, "waterfilter"),
+            ("RO Drinking Water Filtration System", "", None, "waterfilter"),
+            ("Waterdrop RO Drinking Water Filtration System", "", None, "waterfilter"),
             ("RO replacement filter 3-pack", "Health & Wellness", None, "waterfilter"),
             ("RO membrane replacement", "", None, "waterfilter"),
             ("Under-sink water filter", "Reverse Osmosis Systems", None, "waterfilter"),

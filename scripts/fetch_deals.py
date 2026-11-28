@@ -80,7 +80,8 @@ KITCHEN_PRODUCT = re.compile(
     r"skillets?|dutch ovens?|chef(?:['’]?s)? (?:knife|knives)|cutting boards?|baking sheets?)\b", re.I,
 )
 REVERSE_OSMOSIS = re.compile(
-    r"\breverse[ -]+osmosis\b|\bro[ -]+(?:(?:replacement|water|filtration)[ -]+)*(?:systems?|filters?|membranes?)\b",
+    r"\breverse[ -]+osmosis\b|"
+    r"\bro[ -]+(?:(?:replacement|drinking|water|filtration)[ -]+)*(?:systems?|filters?|membranes?)\b",
     re.I,
 )
 RO_BRAND = re.compile(r"\b(?:waterdrop|ispring|apec|home master|express water)\b", re.I)
