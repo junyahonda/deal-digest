@@ -49,7 +49,10 @@ HARDWARE = re.compile(
     r"steam\s+(?:deck|machine|frame|controller|hardware))\b|^pcs?\b", re.I,
 )
 SOFTWARE = re.compile(r"\b(?:microsoft office|office \d{4}|windows|antivirus|vpns?|software)\b", re.I)
-REWARDS_OFFER = re.compile(r"\b(?:cash[ -]?back|credit[ -]cards?|rewards|statement credits?)\b", re.I)
+FINANCIAL_OFFER = re.compile(
+    r"\b(?:cash[ -]?back|credit[ -]cards?|statement credits?|capital one|(?:chase|amex|bank) offers?)\b", re.I,
+)
+REWARDS_OFFER = re.compile(r"\brewards\b", re.I)
 TECH = re.compile(
     r"\b(?:tech|electronics|wi-fi|video games?|xbox|playstation|ps5|nintendo switch|"
     r"switch\s*(?:2(?:pks?|cts?|pcs)?|oled|lite))\b", re.I,
@@ -65,7 +68,6 @@ FOOD_OFFER = re.compile(
     r"\b(?:fries|burgers?|tacos?|pizza|restaurants?|fast food|food delivery)\b", re.I,
 )
 DINING_DEPARTMENTS = {"food & dining", "restaurants", "restaurants & dining", "fast food", "food delivery"}
-PAYMENT_OFFER = re.compile(r"\b(?:credit[ -]cards?|statement credits?|capital one)\b", re.I)
 ELECTRONICS_RETAILER = re.compile(r"\b(?:at|from|on)\s+(?:best ?buy|micro center|newegg)\b", re.I)
 KITCHEN_PRODUCT = re.compile(
     r"\b(?:cookware|bakeware|kitchenware|dinnerware|cutlery|kitchen utensils?|food storage|"
@@ -199,11 +201,13 @@ def classify(title, category="", store=None):
             return group
     if hardware or SOFTWARE.search(main_item):
         return "tech"
+    if FINANCIAL_OFFER.search(main_item):
+        return "other"
     if OUTDOOR_CONTEXT.search(offer):
         return "wellness"
     department_name = category.strip().casefold()
     department = PRODUCT_DEPARTMENTS.get(department_name)
-    if not PAYMENT_OFFER.search(main_item) and not ELECTRONICS_RETAILER.search(offer) and (
+    if not ELECTRONICS_RETAILER.search(offer) and (
         FOOD_MERCHANT.search(offer) or FOOD_MERCHANT.search(store or "")
         or FOOD_OFFER.search(offer) or department_name in DINING_DEPARTMENTS
     ):
