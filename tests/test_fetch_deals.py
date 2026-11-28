@@ -209,6 +209,39 @@ class FetchDealsTest(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertEqual(classify(title, category, store), expected)
 
+    def test_classifies_reverse_osmosis_systems_and_replacement_filters(self):
+        cases = (
+            ("Countertop Reverse Osmosis Water System", "Kitchen Appliances", "Amazon", "waterfilter"),
+            ("Smart RO System", "Electronics", None, "waterfilter"),
+            ("RO Drinking Water Filtration System", "", None, "waterfilter"),
+            ("Waterdrop RO Drinking Water Filtration System", "", None, "waterfilter"),
+            ("RO replacement filter 3-pack", "Health & Wellness", None, "waterfilter"),
+            ("RO membrane replacement", "", None, "waterfilter"),
+            ("Under-sink water filter", "Reverse Osmosis Systems", None, "waterfilter"),
+            ("Waterdrop RO G3P800", "", None, "waterfilter"),
+            ("iSpring RO 6-stage unit", "", None, "waterfilter"),
+            ("APEC Reverse-Osmosis system", "", None, "waterfilter"),
+            ("Home Master RO membrane", "", None, "waterfilter"),
+            ("Express Water RO water filters", "", None, "waterfilter"),
+            ("Waterdrop RO Upgrade Kit for Non-RO Under Sink System", "", None, "waterfilter"),
+            ("RO Membrane Upgrade Kit for Non-Reverse Osmosis Systems", "", None, "waterfilter"),
+            ("Brita water filter pitcher", "", None, "other"),
+            ("Waterdrop refrigerator water filter", "", None, "other"),
+            ("Non-RO Drinking Water Filtration System", "", None, "other"),
+            ("Waterdrop Non-RO Under-Sink Filter", "", None, "other"),
+            ("Non-Reverse Osmosis Water Filter", "Kitchen Appliances", None, "kitchen"),
+            ("Waterdrop Non‑RO G3P800", "", None, "other"),
+            ("Waterdrop Non RO Water Filter", "Reverse Osmosis Systems", None, "other"),
+            ("Under-sink water filter", "Non-Reverse Osmosis Systems", None, "other"),
+            ("ASUS ROG laptop", "", None, "tech"),
+            ("Roku Streaming Stick", "Electronics", None, "tech"),
+            ("Laptop with free RO filter", "", None, "tech"),
+            ("Gift card for a reverse osmosis system", "", None, "giftcards"),
+        )
+        for title, category, store, expected in cases:
+            with self.subTest(title=title):
+                self.assertEqual(classify(title, category, store), expected)
+
     def test_ongoing_uses_confirmed_active_threads_and_keeps_recent_alternates(self):
         detail_calls = []
 
@@ -240,15 +273,17 @@ class FetchDealsTest(unittest.TestCase):
                         + "".join(row(n, 200 - n, title="Switch 2 console") for n in range(52, 58))
                         + "".join(row(n, 200 - n, title="Shampoo") for n in range(58, 64))
                         + "".join(row(n, 200 - n, title="Yoga mat") for n in range(64, 70))
-                        + "".join(row(n, 200 - n, title="Air fryer") for n in range(70, 76)))
+                        + "".join(row(n, 200 - n, title="Air fryer") for n in range(70, 76))
+                        + "".join(row(n, 200 - n, title="RO water filter") for n in range(76, 82)))
             return fixture(url)
 
         deals = build_digest(NOW, listings)["deals"]
         self.assertEqual([deal["id"] for deal in deals], [str(n) for n in (
-            *range(20, 35), *range(40, 76))])
+            *range(20, 35), *range(40, 82))])
         self.assertEqual([deal["category"] for deal in deals],
                          ["other"] * 15 + [
-                             group for group in ("giftcards", "tech", "games", "beauty", "wellness", "kitchen")
+                             group for group in ("giftcards", "tech", "games", "beauty", "wellness", "kitchen",
+                                                 "waterfilter")
                              for _ in range(6)
                          ])
 

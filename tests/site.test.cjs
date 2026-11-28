@@ -24,7 +24,8 @@ async function loadSite(sessionStorage) {
   const windows = readButtons("window");
   assert.deepEqual(buttons.map((button) => [button.dataset.category, button.pressed]),
     [["all", "true"], ["giftcards", "false"], ["tech", "false"], ["games", "false"],
-      ["beauty", "false"], ["wellness", "false"], ["kitchen", "false"], ["food", "false"], ["other", "false"]]);
+      ["beauty", "false"], ["wellness", "false"], ["kitchen", "false"], ["waterfilter", "false"],
+      ["food", "false"], ["other", "false"]]);
   assert.deepEqual(windows.map((button) => [button.dataset.window, button.pressed]),
     [["recent", "true"], ["ongoing", "false"]]);
 
@@ -63,6 +64,8 @@ async function loadSite(sessionStorage) {
         deal("gift", "giftcards"), ...tech,
         deal("Switch 2", "games"), deal("shampoo", "beauty"), deal("yoga mat", "wellness"),
         deal("coffee maker", "kitchen"), deal("expired cookware", "kitchen", 25, false),
+        deal("RO system", "waterfilter"), deal("RO membrane", "waterfilter", 30),
+        deal("ended RO filter", "waterfilter", 28, false),
         deal("future", "other", -1),
       ] };
     } }),
@@ -79,11 +82,11 @@ test("category filters show up to five recent deals in rank order and report sho
   const { buttons, status, titles, firstCard } = await loadSite();
   assert.ok(buttons.every((button) => !button.disabled));
   assert.deepEqual(titles(), ["gift", "tech 1", "tech 2", "tech 3", "tech 4"]);
-  const [, giftcards, techFilter, games, beauty, wellness, kitchen, , other] = buttons;
+  const [, giftcards, techFilter, games, beauty, wellness, kitchen, , , other] = buttons;
   techFilter.click();
   assert.deepEqual(titles(), ["tech 1", "tech 2", "tech 3", "tech 4", "tech 5"]);
   assert.deepEqual(buttons.map((button) => button.pressed),
-    ["false", "false", "true", "false", "false", "false", "false", "false", "false"]);
+    ["false", "false", "true", "false", "false", "false", "false", "false", "false", "false"]);
   assert.equal(firstCard().querySelector(".place").textContent, "#1");
   assert.equal(firstCard().querySelector(".deal-category").textContent, "Tech");
   assert.equal(firstCard().querySelector(".deal-category").hidden, false);
@@ -148,6 +151,17 @@ test("Ongoing keeps the selected category and ranks only active deals within its
   reloaded.windows[1].click();
   assert.deepEqual(reloaded.titles(), ["Shake Shack BOGO"]);
   assert.deepEqual((await loadSite()).windows.map((button) => button.pressed), ["true", "false"]);
+});
+
+test("Reverse osmosis filters show their own ranking and label in both time windows", async () => {
+  const { buttons, windows, status, titles, firstCard } = await loadSite();
+  buttons.find((button) => button.dataset.category === "waterfilter").click();
+  assert.deepEqual(titles(), ["RO system"]);
+  assert.equal(firstCard().querySelector(".deal-category").textContent, "Reverse osmosis filters");
+  assert.equal(status.textContent, "Only 1 deal in this category from the last 24 hours.");
+  windows[1].click();
+  assert.deepEqual(titles(), ["RO system", "RO membrane"]);
+  assert.equal(status.textContent, "Only 2 ongoing deals in this category.");
 });
 
 test("the offline worker refreshes the scoped digest from the network before falling back", async () => {

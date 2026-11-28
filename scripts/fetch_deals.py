@@ -79,6 +79,14 @@ KITCHEN_PRODUCT = re.compile(
     r"espresso machines?|coffee machines?|coffee grinders?|electric kettles?|nonstick pans?|frying pans?|"
     r"skillets?|dutch ovens?|chef(?:['’]?s)? (?:knife|knives)|cutting boards?|baking sheets?)\b", re.I,
 )
+REVERSE_OSMOSIS = re.compile(
+    r"\breverse[ -]+osmosis\b|"
+    r"\bro[ -]+(?:(?:replacement|drinking|water|filtration)[ -]+)*(?:systems?|filters?|membranes?)\b",
+    re.I,
+)
+RO_BRAND = re.compile(r"\b(?:waterdrop|ispring|apec|home master|express water)\b", re.I)
+RO_MARKER = re.compile(r"\bro\b", re.I)
+NEGATED_RO = re.compile(r"\bnon[\s‐‑‒–—-]+(?:ro|reverse[\s‐‑‒–—-]+osmosis)\b", re.I)
 PRODUCT_CATEGORIES = (
     ("kitchen", KITCHEN_PRODUCT),
     ("beauty", re.compile(
@@ -197,6 +205,13 @@ def classify(title, category="", store=None):
     platforms = [(match.start(), group) for match, group in markers if match]
     if platforms:
         return min(platforms, key=lambda platform: platform[0])[1]
+    ro_item, negated_ro_count = NEGATED_RO.subn(" ", main_item)
+    if (
+        REVERSE_OSMOSIS.search(ro_item)
+        or (RO_BRAND.search(ro_item) and RO_MARKER.search(ro_item))
+        or (not negated_ro_count and REVERSE_OSMOSIS.search(NEGATED_RO.sub(" ", category)))
+    ):
+        return "waterfilter"
     for group, pattern in PRODUCT_CATEGORIES:
         if pattern.search(offer):
             return group
@@ -273,7 +288,9 @@ def build_digest(now, fetch=get_html):
     ranking = sorted(candidates.values(), key=lambda deal: (
         deal["score"], deal["votes"], deal["comments"], deal["views"], int(deal["id"]),
     ), reverse=True)
-    recent_counts = dict.fromkeys(("giftcards", "tech", "games", "beauty", "wellness", "kitchen", "food", "other"), 0)
+    recent_counts = dict.fromkeys(
+        ("giftcards", "tech", "games", "beauty", "wellness", "kitchen", "waterfilter", "food", "other"), 0,
+    )
     ongoing_counts = recent_counts.copy()
     top = []
     with ThreadPoolExecutor(max_workers=len(SORTS)) as pool:

@@ -9,8 +9,8 @@ const categoryButtons = document.querySelectorAll(".category-filters button");
 const windowButtons = document.querySelectorAll(".window-filters button");
 const categories = new Map([
   ["giftcards", "Gift cards"], ["tech", "Tech"], ["games", "Switch 2 & PC games"],
-  ["beauty", "Beauty"], ["wellness", "Wellness & lifestyle"], ["kitchen", "Kitchen"], ["food", "Food"],
-  ["other", "Others"],
+  ["beauty", "Beauty"], ["wellness", "Wellness & lifestyle"], ["kitchen", "Kitchen"],
+  ["waterfilter", "Reverse osmosis filters"], ["food", "Food"], ["other", "Others"],
 ]);
 const filterKey = "deal-digest-category";
 const windowKey = "deal-digest-window";
