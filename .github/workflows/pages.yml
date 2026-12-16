@@ -38,7 +38,7 @@ jobs:
       - name: Stage site and refresh data
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js manifest.webmanifest sw.js icon-192.png icon-512.png CNAME _site/
+          cp index.html privacy.html styles.css app.js manifest.webmanifest sw.js icon-192.png icon-512.png CNAME _site/
           python3 scripts/fetch_deals.py --output _site/data/deals.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
